@@ -1,0 +1,4 @@
+-r requirements.txt
+tensorflow==2.22.0
+keras==3.16.0
+pandas==3.1.2

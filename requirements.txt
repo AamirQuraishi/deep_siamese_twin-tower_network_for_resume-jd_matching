@@ -1,0 +1,4 @@
+numpy==2.5.5
+scikit-learn==1.10.0
+pypdf==7.4.0
+pytest==9.2.0

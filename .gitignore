@@ -1,0 +1,11 @@
+.venv/
+.env
+*.pdf
+*.csv
+*.pkl
+*.keras
+__pycache__/
+.pytest_cache/
+artifacts/
+data/
+.DS_Store

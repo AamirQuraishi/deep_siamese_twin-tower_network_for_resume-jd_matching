@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Role Notes · Compare job descriptions</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%232648de'/%3E%3Cpath d='M6 23L15 8h6l-9 15zm10 0 7-12 3 5-4 7z' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--ink:#20231f;--paper:#f8f6ee;--line:#c6c6bb;--blue:#2443c7;--muted:#565b54;--field:#fffef9}
+@media(prefers-color-scheme:dark){:root{--ink:#f6f3ec;--paper:#1b1e1c;--line:#555954;--blue:#a5b7ff;--muted:#b6bcb3;--field:#242824}}
+*{box-sizing:border-box}body{background:var(--paper);color:var(--ink);font:16px/1.5 system-ui;margin:0 auto;max-width:1220px;padding:0 5vw 60px}
+header,.line,footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:23px 0;border-bottom:1px solid var(--ink)}strong{font-size:20px;letter-spacing:-.8px}
+em{color:var(--blue)}small,b,summary{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+h1{font:normal clamp(44px,6.1vw,94px)/1 Georgia,serif;letter-spacing:-.055em;margin:.6em 0 .2em}
+h2,h3{letter-spacing:-.04em;font-weight:550;margin:.5em 0}h2{font-size:24px}h3{font-size:21px;overflow-wrap:anywhere}
+p{color:var(--muted);margin:.3em 0 1em}main{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin-top:36px}
+section{min-width:0;border-top:2px solid;padding-top:12px}textarea,button,input{font:inherit;color:inherit}
+textarea{width:100%;resize:vertical;background:var(--field);padding:14px;line-height:1.48;border:1px solid var(--line);border-radius:4px;display:block;margin:7px 0 13px}
+button,summary{cursor:pointer}button{border:0;background:transparent;color:var(--blue);font-weight:600;padding:9px 0;text-decoration:underline;text-underline-offset:4px}
+#submit{background:var(--blue);color:var(--paper);padding:14px 20px;text-decoration:none;border-radius:4px;margin-top:12px;width:100%}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}#pdf{width:100%;font-size:14px;margin:8px 0 18px}article{border-top:1px solid var(--line);padding:10px 0}article p{margin-bottom:6px}
+label{font-weight:550;font-size:14px}#status{color:var(--blue)}details,footer{border-top:1px solid var(--line);margin-top:26px;padding:18px 0}summary{margin-bottom:8px}
+#results:not(:empty){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px 6%;margin-top:18px;padding:12px 0}
+#results>h2,#results>p{grid-column:1/-1}#results:focus-visible{outline:none}#results:focus-visible h2{color:var(--blue)}
+@media(max-width:730px){main{display:block}section{margin-top:24px}header small{display:none}h1{font-size:48px}}
+</style>
+<header><strong><em>⁄⁄</em> Role Notes</strong><small>Local text comparison</small><button id="clear">Clear all</button></header>
+<h1>Which role <em>reads closest?</em></h1>
+<div class="line"><p>Compare language in job posts with your résumé. No hiring predictions.</p><button id="sample">Try fictional examples</button></div>
+<main>
+<section><b>01 / Your experience</b><h2><label for="resume" style="font-size:inherit">Résumé text</label></h2>
+<textarea id="resume" rows="7" maxlength="40000" placeholder="Paste relevant experience, tools and projects…"></textarea>
+<label for="pdf">Or load a trusted PDF · 2 MB max</label><input type="file" id="pdf" accept="application/pdf">
+<p>Processed on this computer. Remove contact details first. Scans need OCR.</p>
+<details><summary>How to read the scores</summary><p>TF-IDF cosine measures word overlap from 0 to 1. It learns word weights from this list of jobs, so scores can change when you add a job. Words outside the job vocabulary are ignored.</p><p>The separate skill checklist looks for terms in a small dictionary. An unmentioned term says nothing about your ability. Check context and synonyms yourself.</p></details>
+</section>
+<section><b>02 / Opportunities</b><h2>Job descriptions</h2><div id="jobs"></div><button id="add">+ Add another job</button>
+<button id="submit">Compare descriptions</button><p id="status" role="status"></p>
+</section>
+</main>
+<div id="results" tabindex="-1"></div>
+<footer><small>Career exploration / 01</small>Lexical similarity · No neural predictions</footer>
+<script>
+const el=id=>document.getElementById(id), jobs=el('jobs'), resume=el('resume'), results=el('results'), statusLine=el('status');
+let version=0;
+function invalidate(){version++;results.replaceChildren();statusLine.textContent=''}
+function make(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
+function add(text=''){
+ invalidate();
+ const row=make('div',''), line=make('div',''), label=make('label',''), area=make('textarea',''), remove=make('button','Remove');
+ line.className='line';area.rows=3;area.maxLength=40000;area.placeholder='Job title on line one, then the description…';area.value=text;
+ line.append(label,remove);row.append(line,area);jobs.append(row);
+ remove.onclick=()=>{row.remove();invalidate();renumber();el('add').focus()};renumber();return area
+}
+function renumber(){[...jobs.children].forEach((r,i)=>{const id='job'+i;r.querySelector('textarea').id=id;const l=r.querySelector('label');l.htmlFor=id;l.textContent='Role '+(i+1);r.querySelector('button').hidden=jobs.children.length===1});el('add').hidden=jobs.children.length>=8}
+el('add').onclick=()=>add().focus();
+function reset(){invalidate();jobs.replaceChildren();resume.value='';el('pdf').value=''}
+el('clear').onclick=()=>{reset();add();resume.focus()};
+document.addEventListener('input',invalidate);
+async function request(path,body,done){
+ invalidate();const id=version;statusLine.textContent='Reading locally…';
+ try{const r=await fetch(path,{method:'POST',body});const data=await r.json();if(id!==version)return;
+ if(!r.ok)throw Error(data.error);statusLine.textContent='';done(data)
+ }catch(e){if(id===version)statusLine.textContent=e.message}
+}
+el('pdf').onchange=e=>{const file=e.target.files[0];if(file){resume.value='';request('/pdf',file,t=>{resume.value=t;resume.focus()})}};
+el('submit').onclick=()=>request('/rank',JSON.stringify({resume:resume.value,jobs:[...jobs.querySelectorAll('textarea')].map(n=>n.value)}),rows=>{
+ results.append(make('h2','Word overlap'));
+ rows.forEach((r,i)=>{const a=make('article','');a.append(make('b','0'+(i+1)+' / Cosine '+r.score.toFixed(3)),make('h3',r.title),make('p','Shared terms · '+(r.matched.join(', ')||'None detected')),make('p','Not mentioned · '+(r.absent.join(', ')||'None detected')));results.append(a)});
+ results.append(make('p','Dictionary checks are separate from the score.'));results.focus()
+});
+el('sample').onclick=()=>{reset();resume.value='Built a Python prototype for job matching. Used pandas and SQL to compare search results and tested an NLP model.';
+ add('Data analyst\nUse Python, SQL and pandas to explore search results. Build Excel reports.');
+ add('Web engineer\nDesign accessible interfaces with TypeScript, React and CSS.');el('submit').click()};
+add();
+</script></html>

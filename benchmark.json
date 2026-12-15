@@ -1,0 +1,29 @@
+{
+  "revision": "7ee8f043c6e31ee94cb67f5e60b069901b533adf",
+  "excluded_invalid_orders": [
+    9,
+    28
+  ],
+  "queries": 28,
+  "unique_texts": 28,
+  "annotator_top1_agreements": 5,
+  "jobs": 5,
+  "tied": {
+    "ndcg3": 0.7157,
+    "best_at_1": 0.3143,
+    "bottom_in_top_tie": 28,
+    "median_ms": 0.0
+  },
+  "tfidf": {
+    "ndcg3": 0.7443,
+    "best_at_1": 0.4286,
+    "bottom_in_top_tie": 6,
+    "median_ms": 2.026
+  },
+  "bm25": {
+    "ndcg3": 0.8451,
+    "best_at_1": 0.4286,
+    "bottom_in_top_tie": 1,
+    "median_ms": 2.022
+  }
+}
