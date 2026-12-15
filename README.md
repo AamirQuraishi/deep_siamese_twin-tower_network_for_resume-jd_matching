@@ -1,5 +1,7 @@
 # Role Notes · comparing résumés with job descriptions
 
+[**Live Demo**](https://aamirquraishi.github.io/role-notes/) · Browser-only TF-IDF text comparison. Use the local app for PDF import. The browser version uses Unicode lowercase, which may differ from Python case folding.
+
 A locally run career exploration tool and two separate experiments. Built from Aamir Quraishi’s E&ICT Academy course notebook with AI coding assistance. Use the tool to find vocabulary to investigate. Similar words cannot establish suitability, experience or employability.
 
 ![Fictional example ranked in a local browser](demo.png)
